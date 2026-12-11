@@ -24,6 +24,10 @@ namespace ProyectoFinalApi
             builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
             builder.Services.AddScoped<IRestaurantService, RestaurantService>();
             builder.Services.AddScoped<ICustomAuthenticationService, CustomAuthenticationService>();
+            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
+            builder.Services.AddScoped<IProductService, ProductService>();
 
             string secret = builder.Configuration["Authentication:SecretForKey"]
                 ?? throw new InvalidOperationException("Authentication:SecretForKey no está configurado.");
