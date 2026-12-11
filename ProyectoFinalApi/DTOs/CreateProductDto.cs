@@ -11,7 +11,7 @@ namespace ProyectoFinalApi.DTOs
         [StringLength(500, ErrorMessage = "La descripción no puede superar los 500 caracteres.")]
         public string? Description { get; set; }
 
-        [Range(typeof(decimal), "0.01", "79228162514264337593543950335", ErrorMessage = "El precio debe ser mayor a cero.")]
+        [Range(typeof(decimal), "0.01", "100000000", ErrorMessage = "El precio debe estar entre 0.01 y 100000000.")]
         public decimal Price { get; set; }
 
         public bool IsFavorite { get; set; }

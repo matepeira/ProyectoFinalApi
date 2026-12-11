@@ -195,23 +195,30 @@ namespace ProyectoFinalApi.Controllers
         [HttpPut("{id:int}/discount")]
         public IActionResult UpdateDiscount(int id, UpdateProductDiscountDto productDto)
         {
-            return UpdateProductProperty(
-                id,
-                restaurantId => productService.UpdateDiscount(id, restaurantId, productDto),
-                "No se pudo actualizar el descuento.");
+            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            {
+                return Unauthorized();
+            }
+
+            ProductDto? product = productService.GetById(id);
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            if (product.RestaurantId != restaurantId)
+            {
+                return Forbid();
+            }
+
+            return productService.UpdateDiscount(id, restaurantId, productDto)
+                ? NoContent()
+                : BadRequest("No se pudo actualizar el descuento.");
         }
 
         [Authorize]
         [HttpPut("{id:int}/happy-hour")]
         public IActionResult UpdateHappyHour(int id, UpdateProductHappyHourDto productDto)
-        {
-            return UpdateProductProperty(
-                id,
-                restaurantId => productService.UpdateHappyHour(id, restaurantId, productDto),
-                "No se pudo actualizar el estado de happy hour.");
-        }
-
-        private IActionResult UpdateProductProperty(int id, Func<int, bool> update, string errorMessage)
         {
             if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
             {
@@ -229,7 +236,9 @@ namespace ProyectoFinalApi.Controllers
                 return Forbid();
             }
 
-            return update(restaurantId) ? NoContent() : BadRequest(errorMessage);
+            return productService.UpdateHappyHour(id, restaurantId, productDto)
+                ? NoContent()
+                : BadRequest("No se pudo actualizar el estado de happy hour.");
         }
 
         private bool TryGetAuthenticatedRestaurantId(out int restaurantId)

@@ -1,7 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ProyectoFinalApi.DTOs
 {
     public class UpdateProductHappyHourDto
     {
-        public bool HasHappyHour { get; set; }
+        [Required(ErrorMessage = "El estado de happy hour es obligatorio.")]
+        public bool? HasHappyHour { get; set; }
     }
 }

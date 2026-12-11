@@ -104,26 +104,36 @@ namespace ProyectoFinalApi.Services
 
         public bool UpdateDiscount(int id, int restaurantId, UpdateProductDiscountDto productDto)
         {
+            if (!productDto.DiscountPercentage.HasValue)
+            {
+                return false;
+            }
+
             Product? product = productRepository.GetById(id);
             if (product == null || product.RestaurantId != restaurantId)
             {
                 return false;
             }
 
-            product.DiscountPercentage = productDto.DiscountPercentage;
+            product.DiscountPercentage = productDto.DiscountPercentage.Value;
             productRepository.Update(product);
             return true;
         }
 
         public bool UpdateHappyHour(int id, int restaurantId, UpdateProductHappyHourDto productDto)
         {
+            if (!productDto.HasHappyHour.HasValue)
+            {
+                return false;
+            }
+
             Product? product = productRepository.GetById(id);
             if (product == null || product.RestaurantId != restaurantId)
             {
                 return false;
             }
 
-            product.HasHappyHour = productDto.HasHappyHour;
+            product.HasHappyHour = productDto.HasHappyHour.Value;
             productRepository.Update(product);
             return true;
         }
