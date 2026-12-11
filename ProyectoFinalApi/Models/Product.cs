@@ -1,6 +1,6 @@
 ﻿ namespace ProyectoFinalApi.Models
 {
-    public class Producto
+    public class Product
     {
     }
 }
