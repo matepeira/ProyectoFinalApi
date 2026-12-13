@@ -13,15 +13,18 @@ namespace ProyectoFinalApi.Controllers
         private readonly IProductService productService;
         private readonly IRestaurantService restaurantService;
         private readonly ICategoryService categoryService;
+        private readonly IRestaurantVisitService restaurantVisitService;
 
         public ProductsController(
             IProductService productService,
             IRestaurantService restaurantService,
-            ICategoryService categoryService)
+            ICategoryService categoryService,
+            IRestaurantVisitService restaurantVisitService)
         {
             this.productService = productService;
             this.restaurantService = restaurantService;
             this.categoryService = categoryService;
+            this.restaurantVisitService = restaurantVisitService;
         }
 
         [HttpGet("restaurant/{restaurantId:int}")]
@@ -46,7 +49,13 @@ namespace ProyectoFinalApi.Controllers
                 }
             }
 
-            return Ok(productService.GetByRestaurantId(restaurantId, categoryId));
+            List<ProductDto> products = productService.GetByRestaurantId(restaurantId, categoryId);
+            if (!categoryId.HasValue)
+            {
+                restaurantVisitService.RegisterVisit(restaurantId);
+            }
+
+            return Ok(products);
         }
 
         [HttpGet("category/{categoryId:int}")]
@@ -189,6 +198,25 @@ namespace ProyectoFinalApi.Controllers
             return productService.Delete(id, restaurantId)
                 ? NoContent()
                 : BadRequest("No se pudo eliminar el producto.");
+        }
+
+        [Authorize]
+        [HttpPut("increase-prices")]
+        public IActionResult IncreasePrices(IncreasePricesDto increasePricesDto)
+        {
+            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            {
+                return Unauthorized();
+            }
+
+            if (restaurantService.GetById(restaurantId) == null)
+            {
+                return NotFound("El restaurante autenticado no existe.");
+            }
+
+            return productService.IncreasePrices(restaurantId, increasePricesDto.Percentage)
+                ? NoContent()
+                : BadRequest("El aumento genera precios fuera del rango permitido.");
         }
 
         [Authorize]

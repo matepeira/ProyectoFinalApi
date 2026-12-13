@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using ProyectoFinalApi.DTOs;
 using ProyectoFinalApi.Models;
 using ProyectoFinalApi.Repositories;
@@ -7,10 +8,14 @@ namespace ProyectoFinalApi.Services
     public class RestaurantService : IRestaurantService
     {
         private readonly IRestaurantRepository restaurantRepository;
+        private readonly IPasswordHasher<Restaurant> passwordHasher;
 
-        public RestaurantService(IRestaurantRepository restaurantRepository)
+        public RestaurantService(
+            IRestaurantRepository restaurantRepository,
+            IPasswordHasher<Restaurant> passwordHasher)
         {
             this.restaurantRepository = restaurantRepository;
+            this.passwordHasher = passwordHasher;
         }
 
         public List<RestaurantDto> GetAll()
@@ -36,10 +41,10 @@ namespace ProyectoFinalApi.Services
             {
                 Name = restaurantDto.Name.Trim(),
                 Email = email,
-                Password = restaurantDto.Password,
                 Address = restaurantDto.Address?.Trim(),
                 Phone = restaurantDto.Phone?.Trim()
             };
+            restaurant.Password = passwordHasher.HashPassword(restaurant, restaurantDto.Password);
 
             return MapToDto(restaurantRepository.Create(restaurant));
         }
@@ -64,7 +69,7 @@ namespace ProyectoFinalApi.Services
             restaurant.Phone = restaurantDto.Phone?.Trim();
             if (!string.IsNullOrWhiteSpace(restaurantDto.Password))
             {
-                restaurant.Password = restaurantDto.Password;
+                restaurant.Password = passwordHasher.HashPassword(restaurant, restaurantDto.Password);
             }
 
             restaurantRepository.Update(restaurant);

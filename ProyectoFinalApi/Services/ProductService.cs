@@ -138,6 +138,40 @@ namespace ProyectoFinalApi.Services
             return true;
         }
 
+        public bool IncreasePrices(int restaurantId, decimal percentage)
+        {
+            if (percentage <= 0 || percentage > 100 || !RestaurantExists(restaurantId))
+            {
+                return false;
+            }
+
+            List<Product> products = productRepository.GetTrackedByRestaurantId(restaurantId);
+            decimal multiplier = 1m + percentage / 100m;
+            const decimal maximumPrice = 100000000m;
+
+            foreach (Product product in products)
+            {
+                if (product.Price <= 0 || product.Price > maximumPrice / multiplier)
+                {
+                    return false;
+                }
+
+                decimal updatedPrice = Math.Round(product.Price * multiplier, 2);
+                if (updatedPrice < 0.01m || updatedPrice > maximumPrice)
+                {
+                    return false;
+                }
+            }
+
+            foreach (Product product in products)
+            {
+                product.Price = Math.Round(product.Price * multiplier, 2);
+            }
+
+            productRepository.SaveChanges();
+            return true;
+        }
+
         private bool RestaurantExists(int restaurantId)
         {
             return restaurantService.GetById(restaurantId) != null;

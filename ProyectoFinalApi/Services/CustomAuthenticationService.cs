@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using ProyectoFinalApi.DTOs;
 using ProyectoFinalApi.Models;
@@ -12,18 +13,26 @@ namespace ProyectoFinalApi.Services
     {
         private readonly IRestaurantRepository restaurantRepository;
         private readonly IConfiguration configuration;
+        private readonly IPasswordHasher<Restaurant> passwordHasher;
 
-        public CustomAuthenticationService(IRestaurantRepository restaurantRepository, IConfiguration configuration)
+        public CustomAuthenticationService(
+            IRestaurantRepository restaurantRepository,
+            IConfiguration configuration,
+            IPasswordHasher<Restaurant> passwordHasher)
         {
             this.restaurantRepository = restaurantRepository;
             this.configuration = configuration;
+            this.passwordHasher = passwordHasher;
         }
 
         public string? Authenticate(CredentialsDtoRequest credentials)
         {
             string email = credentials.Email.Trim().ToLowerInvariant();
             Restaurant? restaurant = restaurantRepository.GetByEmail(email);
-            if (restaurant == null || restaurant.Password != credentials.Password)
+            if (restaurant == null || passwordHasher.VerifyHashedPassword(
+                    restaurant,
+                    restaurant.Password,
+                    credentials.Password) == PasswordVerificationResult.Failed)
             {
                 return null;
             }

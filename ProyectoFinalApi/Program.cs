@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Identity;
 using ProyectoFinalApi.Data;
+using ProyectoFinalApi.Models;
 using ProyectoFinalApi.Repositories;
 using ProyectoFinalApi.Services;
 
@@ -28,6 +30,9 @@ namespace ProyectoFinalApi
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
             builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<IRestaurantVisitRepository, RestaurantVisitRepository>();
+            builder.Services.AddScoped<IRestaurantVisitService, RestaurantVisitService>();
+            builder.Services.AddScoped<IPasswordHasher<Restaurant>, PasswordHasher<Restaurant>>();
 
             string secret = builder.Configuration["Authentication:SecretForKey"]
                 ?? throw new InvalidOperationException("Authentication:SecretForKey no está configurado.");

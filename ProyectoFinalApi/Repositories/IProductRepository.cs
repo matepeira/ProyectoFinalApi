@@ -9,8 +9,10 @@ namespace ProyectoFinalApi.Repositories
         Product? GetById(int id);
         List<Product> GetFavorites(int? restaurantId = null);
         List<Product> GetPromotions(int? restaurantId = null);
+        List<Product> GetTrackedByRestaurantId(int restaurantId);
         Product Create(Product product);
         void Update(Product product);
         void Delete(Product product);
+        void SaveChanges();
     }
 }

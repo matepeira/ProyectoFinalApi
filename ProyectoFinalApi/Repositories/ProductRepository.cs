@@ -74,6 +74,13 @@ namespace ProyectoFinalApi.Repositories
             return query.ToList();
         }
 
+        public List<Product> GetTrackedByRestaurantId(int restaurantId)
+        {
+            return context.Products
+                .Where(product => product.RestaurantId == restaurantId)
+                .ToList();
+        }
+
         public Product Create(Product product)
         {
             context.Products.Add(product);
@@ -90,6 +97,11 @@ namespace ProyectoFinalApi.Repositories
         public void Delete(Product product)
         {
             context.Products.Remove(product);
+            context.SaveChanges();
+        }
+
+        public void SaveChanges()
+        {
             context.SaveChanges();
         }
     }

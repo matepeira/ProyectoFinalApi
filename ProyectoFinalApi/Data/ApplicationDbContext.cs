@@ -14,5 +14,7 @@ namespace ProyectoFinalApi.Data
         public DbSet<Category> Categories { get; set; } = null!;
 
         public DbSet<Product> Products { get; set; } = null!;
+
+        public DbSet<RestaurantVisit> RestaurantVisits { get; set; } = null!;
     }
 }

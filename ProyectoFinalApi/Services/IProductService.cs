@@ -14,5 +14,6 @@ namespace ProyectoFinalApi.Services
         bool Delete(int id, int restaurantId);
         bool UpdateDiscount(int id, int restaurantId, UpdateProductDiscountDto productDto);
         bool UpdateHappyHour(int id, int restaurantId, UpdateProductHappyHourDto productDto);
+        bool IncreasePrices(int restaurantId, decimal percentage);
     }
 }
