@@ -27,7 +27,12 @@ namespace ProyectoFinalApi.Controllers
         public IActionResult GetById(int id)
         {
             RestaurantDto? restaurant = restaurantService.GetById(id);
-            return restaurant == null ? NotFound() : Ok(restaurant);
+            if (restaurant == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(restaurant);
         }
 
         [HttpPost]
@@ -46,17 +51,18 @@ namespace ProyectoFinalApi.Controllers
         [HttpPut]
         public IActionResult Update(UpdateRestaurantDto restaurantDto)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
 
-            if (restaurantService.Update(restaurantId, restaurantDto))
+            if (restaurantService.Update(restaurantId.Value, restaurantDto))
             {
                 return NoContent();
             }
 
-            if (restaurantService.GetById(restaurantId) == null)
+            if (restaurantService.GetById(restaurantId.Value) == null)
             {
                 return NotFound();
             }
@@ -68,19 +74,32 @@ namespace ProyectoFinalApi.Controllers
         [HttpDelete]
         public IActionResult Delete()
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
 
-            return restaurantService.Delete(restaurantId) ? NoContent() : NotFound();
+            bool deleted = restaurantService.Delete(restaurantId.Value);
+            if (!deleted)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
         }
 
-        private bool TryGetAuthenticatedRestaurantId(out int restaurantId)
+        private int? GetAuthenticatedRestaurantId()
         {
             string? claimValue = User.Claims
                 .FirstOrDefault(claim => claim.Type == ClaimTypes.NameIdentifier)?.Value;
-            return int.TryParse(claimValue, out restaurantId);
+
+            if (int.TryParse(claimValue, out int restaurantId))
+            {
+                return restaurantId;
+            }
+
+            return null;
         }
     }
 }

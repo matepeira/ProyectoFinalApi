@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using ProyectoFinalApi.Data;
 using ProyectoFinalApi.Models;
 
@@ -15,7 +14,7 @@ namespace ProyectoFinalApi.Repositories
 
         public List<Restaurant> GetAll()
         {
-            return context.Restaurants.AsNoTracking().ToList();
+            return context.Restaurants.ToList();
         }
 
         public Restaurant? GetById(int id)

@@ -7,7 +7,7 @@ using ProyectoFinalApi.Services;
 namespace ProyectoFinalApi.Controllers
 {
     [ApiController]
-    [Route("api/visits")]
+    [Route("api/[controller]")]
     [Authorize]
     public class VisitsController : ControllerBase
     {
