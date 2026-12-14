@@ -27,7 +27,7 @@ namespace ProyectoFinalApi.Services
 
         public string? Authenticate(CredentialsDtoRequest credentials)
         {
-            string email = credentials.Email.Trim().ToLowerInvariant();
+            string email = credentials.Email.Trim().ToLower();
             Restaurant? restaurant = restaurantRepository.GetByEmail(email);
             if (restaurant == null || passwordHasher.VerifyHashedPassword(
                     restaurant,

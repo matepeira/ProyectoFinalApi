@@ -47,7 +47,7 @@ namespace ProyectoFinalApi.Repositories
 
         public bool NameExists(string name, int restaurantId, int? excludedId = null)
         {
-            string normalizedName = name.ToLowerInvariant();
+            string normalizedName = name.ToLower();
             return context.Categories.Any(category =>
                 category.RestaurantId == restaurantId &&
                 category.Name.ToLower() == normalizedName &&

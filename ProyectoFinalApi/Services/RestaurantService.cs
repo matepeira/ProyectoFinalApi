@@ -95,7 +95,7 @@ namespace ProyectoFinalApi.Services
 
         private static string NormalizeEmail(string email)
         {
-            return email.Trim().ToLowerInvariant();
+            return email.Trim().ToLower();
         }
 
         private static RestaurantDto MapToDto(Restaurant restaurant)
