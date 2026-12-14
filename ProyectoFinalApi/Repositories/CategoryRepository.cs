@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using ProyectoFinalApi.Data;
 using ProyectoFinalApi.Models;
 
@@ -47,10 +46,18 @@ namespace ProyectoFinalApi.Repositories
         public bool NameExists(string name, int restaurantId, int? excludedId = null)
         {
             string normalizedName = name.ToLower();
+
+            if (excludedId == null)
+            {
+                return context.Categories.Any(category =>
+                    category.RestaurantId == restaurantId &&
+                    category.Name.ToLower() == normalizedName);
+            }
+
             return context.Categories.Any(category =>
                 category.RestaurantId == restaurantId &&
                 category.Name.ToLower() == normalizedName &&
-                (!excludedId.HasValue || category.Id != excludedId.Value));
+                category.Id != excludedId);
         }
 
         public bool HasProducts(int categoryId)

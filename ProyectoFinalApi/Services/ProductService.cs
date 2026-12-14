@@ -115,7 +115,7 @@ namespace ProyectoFinalApi.Services
 
         public bool UpdateDiscount(int id, int restaurantId, UpdateProductDiscountDto productDto)
         {
-            if (!productDto.DiscountPercentage.HasValue)
+            if (productDto.DiscountPercentage == null)
             {
                 return false;
             }
@@ -133,7 +133,7 @@ namespace ProyectoFinalApi.Services
 
         public bool UpdateHappyHour(int id, int restaurantId, UpdateProductHappyHourDto productDto)
         {
-            if (!productDto.HasHappyHour.HasValue)
+            if (productDto.HasHappyHour == null)
             {
                 return false;
             }
@@ -157,26 +157,21 @@ namespace ProyectoFinalApi.Services
             }
 
             List<Product> products = productRepository.GetByRestaurantId(restaurantId);
-            decimal multiplier = 1m + percentage / 100m;
-            const decimal maximumPrice = 100000000m;
 
             foreach (Product product in products)
             {
-                if (product.Price <= 0 || product.Price > maximumPrice / multiplier)
-                {
-                    return false;
-                }
+                decimal newPrice = Math.Round(product.Price + product.Price * percentage / 100, 2);
 
-                decimal updatedPrice = Math.Round(product.Price * multiplier, 2);
-                if (updatedPrice < 0.01m || updatedPrice > maximumPrice)
+                if (newPrice < 0.01m || newPrice > 100000000m)
                 {
-                    return false;
+                    return false;   
                 }
             }
 
             foreach (Product product in products)
             {
-                product.Price = Math.Round(product.Price * multiplier, 2);
+                product.Price = Math.Round(
+                    product.Price + product.Price * percentage / 100, 2);
             }
 
             productRepository.SaveChanges();
@@ -206,7 +201,7 @@ namespace ProyectoFinalApi.Services
                 DiscountPercentage = product.DiscountPercentage,
                 HasHappyHour = product.HasHappyHour,
                 CategoryId = product.CategoryId,
-                CategoryName = product.Category?.Name ?? string.Empty,
+                CategoryName = product.Category?.Name ?? "",
                 RestaurantId = product.RestaurantId
             };
         }

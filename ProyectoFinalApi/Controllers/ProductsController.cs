@@ -35,7 +35,7 @@ namespace ProyectoFinalApi.Controllers
                 return NotFound("El restaurante no existe.");
             }
 
-            if (categoryId.HasValue)
+            if (categoryId != null)
             {
                 CategoryDto? category = categoryService.GetById(categoryId.Value);
                 if (category == null)
@@ -50,7 +50,7 @@ namespace ProyectoFinalApi.Controllers
             }
 
             List<ProductDto> products = productService.GetByRestaurantId(restaurantId, categoryId);
-            if (!categoryId.HasValue)
+            if (categoryId == null)
             {
                 restaurantVisitService.RegisterVisit(restaurantId);
             }
@@ -72,7 +72,7 @@ namespace ProyectoFinalApi.Controllers
         [HttpGet("favorites")]
         public IActionResult GetFavorites([FromQuery] int? restaurantId = null)
         {
-            if (restaurantId.HasValue && restaurantService.GetById(restaurantId.Value) == null)
+            if (restaurantId != null && restaurantService.GetById(restaurantId.Value) == null)
             {
                 return NotFound("El restaurante no existe.");
             }
@@ -83,7 +83,7 @@ namespace ProyectoFinalApi.Controllers
         [HttpGet("discounts")]
         public IActionResult GetDiscounts([FromQuery] int? restaurantId = null)
         {
-            if (restaurantId.HasValue && restaurantService.GetById(restaurantId.Value) == null)
+            if (restaurantId != null && restaurantService.GetById(restaurantId.Value) == null)
             {
                 return NotFound("El restaurante no existe.");
             }

@@ -42,16 +42,17 @@ namespace ProyectoFinalApi.Services
             SigningCredentials signingCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             List<Claim> claims = new List<Claim>
             {
-                new Claim(JwtRegisteredClaimNames.Sub, restaurant.Id.ToString()),
-                new Claim(ClaimTypes.Role, "Restaurant")
+                new Claim("sub", restaurant.Id.ToString()),
+                new Claim("role", "Restaurant")
             };
 
             JwtSecurityToken token = new JwtSecurityToken(
-                issuer: configuration["Authentication:Issuer"],
-                audience: configuration["Authentication:Audience"],
-                claims: claims,
-                expires: DateTime.UtcNow.AddHours(1),
-                signingCredentials: signingCredentials);
+                configuration["Authentication:Issuer"],
+                configuration["Authentication:Audience"],
+                claims,
+                DateTime.UtcNow,
+                DateTime.UtcNow.AddHours(1),
+                signingCredentials);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }

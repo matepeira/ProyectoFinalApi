@@ -25,8 +25,7 @@ namespace ProyectoFinalApi.Controllers
         [HttpGet("report")]
         public IActionResult GetReport()
         {
-            string? claimValue = User.Claims
-                .FirstOrDefault(claim => claim.Type == ClaimTypes.NameIdentifier)?.Value;
+            string? claimValue = User.Claims.FirstOrDefault(claim => claim.Type == ClaimTypes.NameIdentifier)?.Value;
             if (!int.TryParse(claimValue, out int restaurantId))
             {
                 return Unauthorized();

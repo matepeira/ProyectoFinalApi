@@ -17,8 +17,9 @@ namespace ProyectoFinalApi
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddDbContext<ApplicationDbContext>
+                (dbContextOptions => dbContextOptions.UseSqlite(
+                    builder.Configuration["ConnectionStrings:DefaultConnection"]));
 
             builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
             builder.Services.AddScoped<IRestaurantService, RestaurantService>();

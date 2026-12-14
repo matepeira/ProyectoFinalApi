@@ -48,8 +48,12 @@ namespace ProyectoFinalApi.Repositories
 
         public bool EmailExists(string email, int? excludedId = null)
         {
-            return context.Restaurants.Any(restaurant =>
-                restaurant.Email == email && (!excludedId.HasValue || restaurant.Id != excludedId.Value));
+            if (excludedId == null)
+            {
+                return context.Restaurants.Any(restaurant => restaurant.Email == email);
+            }
+
+            return context.Restaurants.Any(restaurant => restaurant.Email == email && restaurant.Id != excludedId.Value);
         }
     }
 }
