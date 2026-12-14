@@ -361,3 +361,19 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# SQLite local database
+MenuDigital.db
+MenuDigital.db-shm
+MenuDigital.db-wal
+
+# Base de datos local
+*.db
+*.db-shm
+*.db-wal
+
+# Archivos de Visual Studio
+.vs/
+
+# Archivos de compilación
+bin/
+obj/
