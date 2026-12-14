@@ -24,7 +24,7 @@ namespace ProyectoFinalApi.Controllers
                 return Unauthorized();
             }
 
-            return Ok(new { token });
+            return Ok(token);
         }
     }
 }

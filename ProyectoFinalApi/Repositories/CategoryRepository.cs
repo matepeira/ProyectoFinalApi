@@ -16,7 +16,6 @@ namespace ProyectoFinalApi.Repositories
         public List<Category> GetByRestaurantId(int restaurantId)
         {
             return context.Categories
-                .AsNoTracking()
                 .Where(category => category.RestaurantId == restaurantId)
                 .ToList();
         }

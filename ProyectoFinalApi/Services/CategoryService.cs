@@ -17,18 +17,24 @@ namespace ProyectoFinalApi.Services
 
         public List<CategoryDto> GetByRestaurantId(int restaurantId)
         {
-            return categoryRepository.GetByRestaurantId(restaurantId).Select(MapToDto).ToList();
+            return categoryRepository.GetByRestaurantId(restaurantId)
+                .Select(category => MapToDto(category))
+                .ToList();
         }
 
         public CategoryDto? GetById(int id)
         {
             Category? category = categoryRepository.GetById(id);
-            return category == null ? null : MapToDto(category);
+            if (category == null)
+            {
+                return null;
+            }
+            return MapToDto(category);
         }
 
         public CategoryDto? Create(int restaurantId, CreateCategoryDto categoryDto)
         {
-            string name = NormalizeName(categoryDto.Name);
+            string name = categoryDto.Name.Trim();
             if (!RestaurantExists(restaurantId) || string.IsNullOrWhiteSpace(name) || NameExists(name, restaurantId))
             {
                 return null;
@@ -51,7 +57,7 @@ namespace ProyectoFinalApi.Services
                 return false;
             }
 
-            string name = NormalizeName(categoryDto.Name);
+            string name = categoryDto.Name.Trim();
             if (string.IsNullOrWhiteSpace(name) || NameExists(name, restaurantId, id))
             {
                 return false;
@@ -81,7 +87,7 @@ namespace ProyectoFinalApi.Services
 
         public bool NameExists(string name, int restaurantId, int? excludedId = null)
         {
-            return categoryRepository.NameExists(NormalizeName(name), restaurantId, excludedId);
+            return categoryRepository.NameExists(name.Trim(), restaurantId, excludedId);
         }
 
         public bool HasProducts(int categoryId)
@@ -89,12 +95,7 @@ namespace ProyectoFinalApi.Services
             return categoryRepository.HasProducts(categoryId);
         }
 
-        private static string NormalizeName(string name)
-        {
-            return name.Trim();
-        }
-
-        private static CategoryDto MapToDto(Category category)
+        private CategoryDto MapToDto(Category category)
         {
             return new CategoryDto
             {
