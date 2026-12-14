@@ -7,7 +7,7 @@ using ProyectoFinalApi.Services;
 namespace ProyectoFinalApi.Controllers
 {
     [ApiController]
-    [Route("api/products")]
+    [Route("api/[controller]")]
     public class ProductsController : ControllerBase
     {
         private readonly IProductService productService;
@@ -27,7 +27,7 @@ namespace ProyectoFinalApi.Controllers
             this.restaurantVisitService = restaurantVisitService;
         }
 
-        [HttpGet("restaurant/{restaurantId:int}")]
+        [HttpGet("restaurant/{restaurantId}")]
         public IActionResult GetByRestaurant(int restaurantId, [FromQuery] int? categoryId = null)
         {
             if (restaurantService.GetById(restaurantId) == null)
@@ -58,7 +58,7 @@ namespace ProyectoFinalApi.Controllers
             return Ok(products);
         }
 
-        [HttpGet("category/{categoryId:int}")]
+        [HttpGet("category/{categoryId}")]
         public IActionResult GetByCategory(int categoryId)
         {
             if (categoryService.GetById(categoryId) == null)
@@ -91,30 +91,30 @@ namespace ProyectoFinalApi.Controllers
             return Ok(productService.GetPromotions(restaurantId));
         }
 
-        [HttpGet("{id:int}")]
+        [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
             ProductDto? product = productService.GetById(id);
-            return product == null ? NotFound() : Ok(product);
+            if (product == null)
+            {
+                return NotFound();
+            }
+            return Ok(product);
         }
 
         [Authorize]
         [HttpPost]
         public IActionResult Create(CreateProductDto productDto)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
 
-            if (restaurantService.GetById(restaurantId) == null)
+            if (restaurantService.GetById(restaurantId.Value) == null)
             {
                 return NotFound("El restaurante autenticado no existe.");
-            }
-
-            if (string.IsNullOrWhiteSpace(productDto.Name))
-            {
-                return BadRequest("El nombre del producto no puede estar vacío.");
             }
 
             CategoryDto? category = categoryService.GetById(productDto.CategoryId);
@@ -123,22 +123,26 @@ namespace ProyectoFinalApi.Controllers
                 return NotFound("La categoría no existe.");
             }
 
-            if (category.RestaurantId != restaurantId)
+            if (category.RestaurantId != restaurantId.Value)
             {
                 return Forbid();
             }
 
-            ProductDto? product = productService.Create(restaurantId, productDto);
-            return product == null
-                ? BadRequest("No se pudo crear el producto.")
-                : CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
+            ProductDto? product = productService.Create(restaurantId.Value, productDto);
+            if (product == null)
+            {
+                return BadRequest("No se pudo crear el producto.");
+            }
+
+            return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
         }
 
         [Authorize]
-        [HttpPut("{id:int}")]
+        [HttpPut("{id}")]
         public IActionResult Update(int id, UpdateProductDto productDto)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
@@ -149,14 +153,9 @@ namespace ProyectoFinalApi.Controllers
                 return NotFound();
             }
 
-            if (existingProduct.RestaurantId != restaurantId)
+            if (existingProduct.RestaurantId != restaurantId.Value)
             {
                 return Forbid();
-            }
-
-            if (string.IsNullOrWhiteSpace(productDto.Name))
-            {
-                return BadRequest("El nombre del producto no puede estar vacío.");
             }
 
             CategoryDto? category = categoryService.GetById(productDto.CategoryId);
@@ -165,21 +164,26 @@ namespace ProyectoFinalApi.Controllers
                 return NotFound("La categoría no existe.");
             }
 
-            if (category.RestaurantId != restaurantId)
+            if (category.RestaurantId != restaurantId.Value)
             {
                 return Forbid();
             }
 
-            return productService.Update(id, restaurantId, productDto)
-                ? NoContent()
-                : BadRequest("No se pudo actualizar el producto.");
+            bool updated = productService.Update(id, restaurantId.Value, productDto);
+            if (!updated)
+            {
+                return BadRequest("No se pudo actualizar el producto.");
+            }
+
+            return NoContent();
         }
 
         [Authorize]
-        [HttpDelete("{id:int}")]
+        [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
@@ -190,40 +194,50 @@ namespace ProyectoFinalApi.Controllers
                 return NotFound();
             }
 
-            if (product.RestaurantId != restaurantId)
+            if (product.RestaurantId != restaurantId.Value)
             {
                 return Forbid();
             }
 
-            return productService.Delete(id, restaurantId)
-                ? NoContent()
-                : BadRequest("No se pudo eliminar el producto.");
+            bool deleted = productService.Delete(id, restaurantId.Value);
+            if (!deleted)
+            {
+                return BadRequest("No se pudo eliminar el producto.");
+            }
+
+            return NoContent();
         }
 
         [Authorize]
         [HttpPut("increase-prices")]
         public IActionResult IncreasePrices(IncreasePricesDto increasePricesDto)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
 
-            if (restaurantService.GetById(restaurantId) == null)
+            if (restaurantService.GetById(restaurantId.Value) == null)
             {
                 return NotFound("El restaurante autenticado no existe.");
             }
 
-            return productService.IncreasePrices(restaurantId, increasePricesDto.Percentage)
-                ? NoContent()
-                : BadRequest("El aumento genera precios fuera del rango permitido.");
+            bool increased = productService.IncreasePrices(restaurantId.Value, increasePricesDto.Percentage);
+            if (!increased)
+            {
+                return BadRequest("El aumento genera precios fuera del rango permitido.");
+            }
+
+            return NoContent();
         }
 
         [Authorize]
-        [HttpPut("{id:int}/discount")]
+        [HttpPut("{id}/discount")]
         public IActionResult UpdateDiscount(int id, UpdateProductDiscountDto productDto)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
@@ -234,21 +248,26 @@ namespace ProyectoFinalApi.Controllers
                 return NotFound();
             }
 
-            if (product.RestaurantId != restaurantId)
+            if (product.RestaurantId != restaurantId.Value)
             {
                 return Forbid();
             }
 
-            return productService.UpdateDiscount(id, restaurantId, productDto)
-                ? NoContent()
-                : BadRequest("No se pudo actualizar el descuento.");
+            bool updated = productService.UpdateDiscount(id, restaurantId.Value, productDto);
+            if (!updated)
+            {
+                return BadRequest("No se pudo actualizar el descuento.");
+            }
+
+            return NoContent();
         }
 
         [Authorize]
-        [HttpPut("{id:int}/happy-hour")]
+        [HttpPut("{id}/happy-hour")]
         public IActionResult UpdateHappyHour(int id, UpdateProductHappyHourDto productDto)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
@@ -259,21 +278,31 @@ namespace ProyectoFinalApi.Controllers
                 return NotFound();
             }
 
-            if (product.RestaurantId != restaurantId)
+            if (product.RestaurantId != restaurantId.Value)
             {
                 return Forbid();
             }
 
-            return productService.UpdateHappyHour(id, restaurantId, productDto)
-                ? NoContent()
-                : BadRequest("No se pudo actualizar el estado de happy hour.");
+            bool updated = productService.UpdateHappyHour(id, restaurantId.Value, productDto);
+            if (!updated)
+            {
+                return BadRequest("No se pudo actualizar el estado de happy hour.");
+            }
+
+            return NoContent();
         }
 
-        private bool TryGetAuthenticatedRestaurantId(out int restaurantId)
+        private int? GetAuthenticatedRestaurantId()
         {
             string? claimValue = User.Claims
                 .FirstOrDefault(claim => claim.Type == ClaimTypes.NameIdentifier)?.Value;
-            return int.TryParse(claimValue, out restaurantId);
+
+            if (int.TryParse(claimValue, out int restaurantId))
+            {
+                return restaurantId;
+            }
+
+            return null;
         }
     }
 }

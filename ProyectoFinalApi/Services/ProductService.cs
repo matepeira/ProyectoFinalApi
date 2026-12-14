@@ -22,28 +22,40 @@ namespace ProyectoFinalApi.Services
 
         public List<ProductDto> GetByRestaurantId(int restaurantId, int? categoryId = null)
         {
-            return productRepository.GetByRestaurantId(restaurantId, categoryId).Select(MapToDto).ToList();
+            return productRepository.GetByRestaurantId(restaurantId, categoryId)
+                .Select(product => MapToDto(product))
+                .ToList();
         }
 
         public List<ProductDto> GetByCategoryId(int categoryId)
         {
-            return productRepository.GetByCategoryId(categoryId).Select(MapToDto).ToList();
+            return productRepository.GetByCategoryId(categoryId)
+                .Select(product => MapToDto(product))
+                .ToList();
         }
 
         public ProductDto? GetById(int id)
         {
             Product? product = productRepository.GetById(id);
-            return product == null ? null : MapToDto(product);
+            if (product == null)
+            {
+                return null;
+            }
+            return MapToDto(product);
         }
 
         public List<ProductDto> GetFavorites(int? restaurantId = null)
         {
-            return productRepository.GetFavorites(restaurantId).Select(MapToDto).ToList();
+            return productRepository.GetFavorites(restaurantId)
+                .Select(product => MapToDto(product))
+                .ToList();
         }
 
         public List<ProductDto> GetPromotions(int? restaurantId = null)
         {
-            return productRepository.GetPromotions(restaurantId).Select(MapToDto).ToList();
+            return productRepository.GetPromotions(restaurantId)
+                .Select(product => MapToDto(product))
+                .ToList();
         }
 
         public ProductDto? Create(int restaurantId, CreateProductDto productDto)
@@ -66,8 +78,7 @@ namespace ProyectoFinalApi.Services
             };
 
             Product createdProduct = productRepository.Create(product);
-            ProductDto? result = GetById(createdProduct.Id);
-            return result;
+            return GetById(createdProduct.Id);
         }
 
         public bool Update(int id, int restaurantId, UpdateProductDto productDto)
@@ -145,7 +156,7 @@ namespace ProyectoFinalApi.Services
                 return false;
             }
 
-            List<Product> products = productRepository.GetTrackedByRestaurantId(restaurantId);
+            List<Product> products = productRepository.GetByRestaurantId(restaurantId);
             decimal multiplier = 1m + percentage / 100m;
             const decimal maximumPrice = 100000000m;
 
@@ -183,7 +194,7 @@ namespace ProyectoFinalApi.Services
             return category != null && category.RestaurantId == restaurantId;
         }
 
-        private static ProductDto MapToDto(Product product)
+        private ProductDto MapToDto(Product product)
         {
             return new ProductDto
             {

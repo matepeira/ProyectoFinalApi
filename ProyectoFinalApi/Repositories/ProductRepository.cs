@@ -16,7 +16,6 @@ namespace ProyectoFinalApi.Repositories
         public List<Product> GetByRestaurantId(int restaurantId, int? categoryId = null)
         {
             IQueryable<Product> query = context.Products
-                .AsNoTracking()
                 .Include(product => product.Category)
                 .Where(product => product.RestaurantId == restaurantId);
 
@@ -31,7 +30,6 @@ namespace ProyectoFinalApi.Repositories
         public List<Product> GetByCategoryId(int categoryId)
         {
             return context.Products
-                .AsNoTracking()
                 .Include(product => product.Category)
                 .Where(product => product.CategoryId == categoryId)
                 .ToList();
@@ -47,7 +45,6 @@ namespace ProyectoFinalApi.Repositories
         public List<Product> GetFavorites(int? restaurantId = null)
         {
             IQueryable<Product> query = context.Products
-                .AsNoTracking()
                 .Include(product => product.Category)
                 .Where(product => product.IsFavorite);
 
@@ -62,7 +59,6 @@ namespace ProyectoFinalApi.Repositories
         public List<Product> GetPromotions(int? restaurantId = null)
         {
             IQueryable<Product> query = context.Products
-                .AsNoTracking()
                 .Include(product => product.Category)
                 .Where(product => product.DiscountPercentage > 0 || product.HasHappyHour);
 
@@ -72,13 +68,6 @@ namespace ProyectoFinalApi.Repositories
             }
 
             return query.ToList();
-        }
-
-        public List<Product> GetTrackedByRestaurantId(int restaurantId)
-        {
-            return context.Products
-                .Where(product => product.RestaurantId == restaurantId)
-                .ToList();
         }
 
         public Product Create(Product product)
