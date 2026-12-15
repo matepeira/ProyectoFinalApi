@@ -32,10 +32,7 @@ namespace ProyectoFinalApi
             builder.Services.AddScoped<IRestaurantVisitService, RestaurantVisitService>();
             builder.Services.AddScoped<IPasswordHasher<Restaurant>, PasswordHasher<Restaurant>>();
 
-            builder.Services.AddAuthentication("Bearer")
-                .AddJwtBearer(options =>
-                {
-                    options.TokenValidationParameters = new()
+            builder.Services.AddAuthentication("Bearer").AddJwtBearer(options =>{ options.TokenValidationParameters = new()
                     {
                         ValidateIssuer = true,
                         ValidateAudience = true,
@@ -44,7 +41,7 @@ namespace ProyectoFinalApi
                         ValidIssuer = builder.Configuration["Authentication:Issuer"],
                         ValidAudience = builder.Configuration["Authentication:Audience"],
                         IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.ASCII.GetBytes(builder.Configuration["Authentication:SecretForKey"]!)),
+                        Encoding.ASCII.GetBytes(builder.Configuration["Authentication:SecretForKey"]!)),
                     };
                 });
 

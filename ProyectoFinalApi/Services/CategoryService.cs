@@ -17,9 +17,7 @@ namespace ProyectoFinalApi.Services
 
         public List<CategoryDto> GetByRestaurantId(int restaurantId)
         {
-            return categoryRepository.GetByRestaurantId(restaurantId)
-                .Select(category => MapToDto(category))
-                .ToList();
+            return categoryRepository.GetByRestaurantId(restaurantId).Select(category => MapToDto(category)).ToList();
         }
 
         public CategoryDto? GetById(int id)

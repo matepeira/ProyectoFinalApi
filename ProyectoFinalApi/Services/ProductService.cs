@@ -22,16 +22,12 @@ namespace ProyectoFinalApi.Services
 
         public List<ProductDto> GetByRestaurantId(int restaurantId, int? categoryId = null)
         {
-            return productRepository.GetByRestaurantId(restaurantId, categoryId)
-                .Select(product => MapToDto(product))
-                .ToList();
+            return productRepository.GetByRestaurantId(restaurantId, categoryId).Select(product => MapToDto(product)).ToList();
         }
 
         public List<ProductDto> GetByCategoryId(int categoryId)
         {
-            return productRepository.GetByCategoryId(categoryId)
-                .Select(product => MapToDto(product))
-                .ToList();
+            return productRepository.GetByCategoryId(categoryId).Select(product => MapToDto(product)).ToList();
         }
 
         public ProductDto? GetById(int id)
@@ -46,16 +42,12 @@ namespace ProyectoFinalApi.Services
 
         public List<ProductDto> GetFavorites(int? restaurantId = null)
         {
-            return productRepository.GetFavorites(restaurantId)
-                .Select(product => MapToDto(product))
-                .ToList();
+            return productRepository.GetFavorites(restaurantId).Select(product => MapToDto(product)).ToList();
         }
 
         public List<ProductDto> GetPromotions(int? restaurantId = null)
         {
-            return productRepository.GetPromotions(restaurantId)
-                .Select(product => MapToDto(product))
-                .ToList();
+            return productRepository.GetPromotions(restaurantId).Select(product => MapToDto(product)).ToList();
         }
 
         public ProductDto? Create(int restaurantId, CreateProductDto productDto)
@@ -170,8 +162,7 @@ namespace ProyectoFinalApi.Services
 
             foreach (Product product in products)
             {
-                product.Price = Math.Round(
-                    product.Price + product.Price * percentage / 100, 2);
+                product.Price = Math.Round(product.Price + product.Price * percentage / 100, 2);
             }
 
             productRepository.SaveChanges();

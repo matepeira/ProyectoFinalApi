@@ -28,7 +28,7 @@ namespace ProyectoFinalApi.Controllers
         }
 
         [HttpGet("restaurant/{restaurantId}")]
-        public IActionResult GetByRestaurant(int restaurantId, [FromQuery] int? categoryId = null)
+        public IActionResult GetByRestaurant(int restaurantId, int? categoryId = null)
         {
             if (restaurantService.GetById(restaurantId) == null)
             {
@@ -70,7 +70,7 @@ namespace ProyectoFinalApi.Controllers
         }
 
         [HttpGet("favorites")]
-        public IActionResult GetFavorites([FromQuery] int? restaurantId = null)
+        public IActionResult GetFavorites( int? restaurantId = null)
         {
             if (restaurantId != null && restaurantService.GetById(restaurantId.Value) == null)
             {
@@ -81,7 +81,7 @@ namespace ProyectoFinalApi.Controllers
         }
 
         [HttpGet("discounts")]
-        public IActionResult GetDiscounts([FromQuery] int? restaurantId = null)
+        public IActionResult GetDiscounts( int? restaurantId = null)
         {
             if (restaurantId != null && restaurantService.GetById(restaurantId.Value) == null)
             {
@@ -294,8 +294,7 @@ namespace ProyectoFinalApi.Controllers
 
         private int? GetAuthenticatedRestaurantId()
         {
-            string? claimValue = User.Claims
-                .FirstOrDefault(claim => claim.Type == ClaimTypes.NameIdentifier)?.Value;
+            string? claimValue = User.Claims.FirstOrDefault(claim => claim.Type == ClaimTypes.NameIdentifier)?.Value;
 
             if (int.TryParse(claimValue, out int restaurantId))
             {

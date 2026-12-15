@@ -14,9 +14,7 @@ namespace ProyectoFinalApi.Repositories
 
         public List<Category> GetByRestaurantId(int restaurantId)
         {
-            return context.Categories
-                .Where(category => category.RestaurantId == restaurantId)
-                .ToList();
+            return context.Categories.Where(category => category.RestaurantId == restaurantId).ToList();
         }
 
         public Category? GetById(int id)

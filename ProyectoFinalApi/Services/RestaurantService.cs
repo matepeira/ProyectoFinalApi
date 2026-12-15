@@ -20,9 +20,7 @@ namespace ProyectoFinalApi.Services
 
         public List<RestaurantDto> GetAll()
         {
-            return restaurantRepository.GetAll()
-                .Select(restaurant => MapToDto(restaurant))
-                .ToList();
+            return restaurantRepository.GetAll().Select(restaurant => MapToDto(restaurant)).ToList();
         }
 
         public RestaurantDto? GetById(int id)
