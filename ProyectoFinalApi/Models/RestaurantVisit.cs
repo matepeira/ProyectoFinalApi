@@ -15,7 +15,7 @@ namespace ProyectoFinalApi.Models
         [Required]
         public DateTime VisitDate { get; set; }
 
-        [ForeignKey(nameof(RestaurantId))]
+        [ForeignKey("RestaurantId")]
         public Restaurant Restaurant { get; set; } = null!;
     }
 }

@@ -1,7 +1,4 @@
-
-using System.Security.Claims;
 using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -20,8 +17,9 @@ namespace ProyectoFinalApi
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddDbContext<ApplicationDbContext>
+                (dbContextOptions => dbContextOptions.UseSqlite(
+                    builder.Configuration["ConnectionStrings:DefaultConnection"]));
 
             builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
             builder.Services.AddScoped<IRestaurantService, RestaurantService>();
@@ -34,13 +32,7 @@ namespace ProyectoFinalApi
             builder.Services.AddScoped<IRestaurantVisitService, RestaurantVisitService>();
             builder.Services.AddScoped<IPasswordHasher<Restaurant>, PasswordHasher<Restaurant>>();
 
-            string secret = builder.Configuration["Authentication:SecretForKey"]
-                ?? throw new InvalidOperationException("Authentication:SecretForKey no está configurado.");
-            builder.Services.AddAuthentication("Bearer")
-                .AddJwtBearer(options =>
-                {
-                    options.MapInboundClaims = true;
-                    options.TokenValidationParameters = new TokenValidationParameters
+            builder.Services.AddAuthentication("Bearer").AddJwtBearer(options =>{ options.TokenValidationParameters = new()
                     {
                         ValidateIssuer = true,
                         ValidateAudience = true,
@@ -48,9 +40,8 @@ namespace ProyectoFinalApi
                         ValidateLifetime = true,
                         ValidIssuer = builder.Configuration["Authentication:Issuer"],
                         ValidAudience = builder.Configuration["Authentication:Audience"],
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(secret)),
-                        NameClaimType = ClaimTypes.NameIdentifier,
-                        RoleClaimType = ClaimTypes.Role
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.ASCII.GetBytes(builder.Configuration["Authentication:SecretForKey"]!)),
                     };
                 });
 
@@ -59,18 +50,17 @@ namespace ProyectoFinalApi
                 options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
                 options.JsonSerializerOptions.WriteIndented = true;
             });
-            builder.Services.AddSwaggerGen(options =>
+
+            builder.Services.AddSwaggerGen(setupAction =>
             {
-                options.AddSecurityDefinition("ApiBearerAuth", new OpenApiSecurityScheme
+                setupAction.AddSecurityDefinition("ApiBearerAuth", new OpenApiSecurityScheme()
                 {
-                    Name = "Authorization",
-                    In = ParameterLocation.Header,
                     Type = SecuritySchemeType.Http,
                     Scheme = "Bearer",
-                    BearerFormat = "JWT",
-                    Description = "Introduzca el token JWT con el esquema Bearer."
+                    Description = "Acá pegar el token generado al loguearse."
                 });
-                options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            
+                setupAction.AddSecurityRequirement(document => new OpenApiSecurityRequirement
                 {
                     [new OpenApiSecuritySchemeReference("ApiBearerAuth", document)] = new List<string>()
                 });
@@ -78,7 +68,6 @@ namespace ProyectoFinalApi
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();

@@ -15,69 +15,47 @@ namespace ProyectoFinalApi.Repositories
 
         public List<Product> GetByRestaurantId(int restaurantId, int? categoryId = null)
         {
-            IQueryable<Product> query = context.Products
-                .AsNoTracking()
-                .Include(product => product.Category)
-                .Where(product => product.RestaurantId == restaurantId);
-
-            if (categoryId.HasValue)
+            if (categoryId == null)
             {
-                query = query.Where(product => product.CategoryId == categoryId.Value);
+                return context.Products.Include(product => product.Category)
+                    .Where(product => product.RestaurantId == restaurantId).ToList();
             }
-
-            return query.ToList();
+            return context.Products.Include(product => product.Category)
+                .Where(product => product.RestaurantId == restaurantId && product.CategoryId == categoryId).ToList();
         }
 
         public List<Product> GetByCategoryId(int categoryId)
         {
-            return context.Products
-                .AsNoTracking()
-                .Include(product => product.Category)
-                .Where(product => product.CategoryId == categoryId)
-                .ToList();
+            return context.Products.Include(product => product.Category)
+                .Where(product => product.CategoryId == categoryId).ToList();
         }
 
         public Product? GetById(int id)
         {
-            return context.Products
-                .Include(product => product.Category)
-                .FirstOrDefault(product => product.Id == id);
+            return context.Products.Include(product => product.Category).FirstOrDefault(product => product.Id == id);
         }
 
         public List<Product> GetFavorites(int? restaurantId = null)
         {
-            IQueryable<Product> query = context.Products
-                .AsNoTracking()
-                .Include(product => product.Category)
-                .Where(product => product.IsFavorite);
-
-            if (restaurantId.HasValue)
+            if (restaurantId == null)
             {
-                query = query.Where(product => product.RestaurantId == restaurantId.Value);
+                return context.Products.Include(product => product.Category).Where(product => product.IsFavorite).ToList();
             }
 
-            return query.ToList();
+            return context.Products.Include(product => product.Category)
+                .Where(product => product.IsFavorite && product.RestaurantId == restaurantId).ToList();
         }
 
         public List<Product> GetPromotions(int? restaurantId = null)
         {
-            IQueryable<Product> query = context.Products
-                .AsNoTracking()
-                .Include(product => product.Category)
-                .Where(product => product.DiscountPercentage > 0 || product.HasHappyHour);
-
-            if (restaurantId.HasValue)
+            if (restaurantId == null)
             {
-                query = query.Where(product => product.RestaurantId == restaurantId.Value);
+                return context.Products.Include(product => product.Category)
+                    .Where(product => product.DiscountPercentage > 0 || product.HasHappyHour).ToList();
             }
 
-            return query.ToList();
-        }
-
-        public List<Product> GetTrackedByRestaurantId(int restaurantId)
-        {
-            return context.Products
-                .Where(product => product.RestaurantId == restaurantId)
+            return context.Products.Include(product => product.Category)
+                .Where(product => product.RestaurantId == restaurantId && (product.DiscountPercentage > 0 || product.HasHappyHour))
                 .ToList();
         }
 

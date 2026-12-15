@@ -7,7 +7,7 @@ using ProyectoFinalApi.Services;
 namespace ProyectoFinalApi.Controllers
 {
     [ApiController]
-    [Route("api/categories")]
+    [Route("api/[controller]")]
     public class CategoriesController : ControllerBase
     {
         private readonly ICategoryService categoryService;
@@ -17,7 +17,7 @@ namespace ProyectoFinalApi.Controllers
             this.categoryService = categoryService;
         }
 
-        [HttpGet("restaurant/{restaurantId:int}")]
+        [HttpGet("restaurant/{restaurantId}")]
         public IActionResult GetByRestaurant(int restaurantId)
         {
             if (!categoryService.RestaurantExists(restaurantId))
@@ -28,48 +28,52 @@ namespace ProyectoFinalApi.Controllers
             return Ok(categoryService.GetByRestaurantId(restaurantId));
         }
 
-        [HttpGet("{id:int}")]
+        [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
             CategoryDto? category = categoryService.GetById(id);
-            return category == null ? NotFound() : Ok(category);
+            if(category == null)
+            {
+                return NotFound();
+            }
+            return Ok(category);
         }
 
         [Authorize]
         [HttpPost]
         public IActionResult Create(CreateCategoryDto categoryDto)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
 
-            if (string.IsNullOrWhiteSpace(categoryDto.Name))
-            {
-                return BadRequest("El nombre de la categoría no puede estar vacío.");
-            }
-
-            if (!categoryService.RestaurantExists(restaurantId))
+            if (!categoryService.RestaurantExists(restaurantId.Value))
             {
                 return NotFound("El restaurante autenticado no existe.");
             }
 
-            if (categoryService.NameExists(categoryDto.Name, restaurantId))
+            if (categoryService.NameExists(categoryDto.Name, restaurantId.Value))
             {
                 return Conflict("Ya existe una categoría con ese nombre en el restaurante.");
             }
 
-            CategoryDto? category = categoryService.Create(restaurantId, categoryDto);
-            return category == null
-                ? BadRequest("No se pudo crear la categoría.")
-                : CreatedAtAction(nameof(GetById), new { id = category.Id }, category);
+            CategoryDto? category = categoryService.Create(restaurantId.Value, categoryDto);
+            if (category == null)
+            {
+                return BadRequest("No se pudo crear la categoría.");
+            }
+
+            return CreatedAtAction(nameof(GetById), new { id = category.Id }, category);
         }
 
         [Authorize]
-        [HttpPut("{id:int}")]
+        [HttpPut("{id}")]
         public IActionResult Update(int id, UpdateCategoryDto categoryDto)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
@@ -80,31 +84,31 @@ namespace ProyectoFinalApi.Controllers
                 return NotFound();
             }
 
-            if (existingCategory.RestaurantId != restaurantId)
+            if (existingCategory.RestaurantId != restaurantId.Value)
             {
                 return Forbid();
             }
 
-            if (string.IsNullOrWhiteSpace(categoryDto.Name))
-            {
-                return BadRequest("El nombre de la categoría no puede estar vacío.");
-            }
-
-            if (categoryService.NameExists(categoryDto.Name, restaurantId, id))
+            if (categoryService.NameExists(categoryDto.Name, restaurantId.Value, id))
             {
                 return Conflict("Ya existe una categoría con ese nombre en el restaurante.");
             }
 
-            return categoryService.Update(id, restaurantId, categoryDto)
-                ? NoContent()
-                : BadRequest("No se pudo actualizar la categoría.");
+            bool updated = categoryService.Update(id, restaurantId.Value, categoryDto);
+            if (!updated)
+            {
+                return BadRequest("No se pudo actualizar la categoría.");
+            }
+
+            return NoContent();
         }
 
         [Authorize]
-        [HttpDelete("{id:int}")]
+        [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            if (!TryGetAuthenticatedRestaurantId(out int restaurantId))
+            int? restaurantId = GetAuthenticatedRestaurantId();
+            if (restaurantId == null)
             {
                 return Unauthorized();
             }
@@ -115,7 +119,7 @@ namespace ProyectoFinalApi.Controllers
                 return NotFound();
             }
 
-            if (category.RestaurantId != restaurantId)
+            if (category.RestaurantId != restaurantId.Value)
             {
                 return Forbid();
             }
@@ -125,16 +129,23 @@ namespace ProyectoFinalApi.Controllers
                 return Conflict("No se puede eliminar la categoría porque contiene productos.");
             }
 
-            return categoryService.Delete(id, restaurantId)
-                ? NoContent()
-                : BadRequest("No se pudo eliminar la categoría.");
+            bool deleted = categoryService.Delete(id, restaurantId.Value);
+            if (!deleted)
+            {
+                return BadRequest("No se pudo eliminar la categoría.");
+            }
+
+            return NoContent();
         }
 
-        private bool TryGetAuthenticatedRestaurantId(out int restaurantId)
+        private int? GetAuthenticatedRestaurantId()
         {
-            string? claimValue = User.Claims
-                .FirstOrDefault(claim => claim.Type == ClaimTypes.NameIdentifier)?.Value;
-            return int.TryParse(claimValue, out restaurantId);
+            string? claimValue = User.Claims.FirstOrDefault(claim => claim.Type == ClaimTypes.NameIdentifier)?.Value;
+            if (int.TryParse(claimValue, out int restaurantId))
+            {
+                return restaurantId;
+            }
+            return null;
         }
     }
 }

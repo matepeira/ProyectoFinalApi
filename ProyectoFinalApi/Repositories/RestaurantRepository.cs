@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using ProyectoFinalApi.Data;
 using ProyectoFinalApi.Models;
 
@@ -15,7 +14,7 @@ namespace ProyectoFinalApi.Repositories
 
         public List<Restaurant> GetAll()
         {
-            return context.Restaurants.AsNoTracking().ToList();
+            return context.Restaurants.ToList();
         }
 
         public Restaurant? GetById(int id)
@@ -49,8 +48,12 @@ namespace ProyectoFinalApi.Repositories
 
         public bool EmailExists(string email, int? excludedId = null)
         {
-            return context.Restaurants.Any(restaurant =>
-                restaurant.Email == email && (!excludedId.HasValue || restaurant.Id != excludedId.Value));
+            if (excludedId == null)
+            {
+                return context.Restaurants.Any(restaurant => restaurant.Email == email);
+            }
+
+            return context.Restaurants.Any(restaurant => restaurant.Email == email && restaurant.Id != excludedId.Value);
         }
     }
 }

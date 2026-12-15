@@ -22,28 +22,32 @@ namespace ProyectoFinalApi.Services
 
         public List<ProductDto> GetByRestaurantId(int restaurantId, int? categoryId = null)
         {
-            return productRepository.GetByRestaurantId(restaurantId, categoryId).Select(MapToDto).ToList();
+            return productRepository.GetByRestaurantId(restaurantId, categoryId).Select(product => MapToDto(product)).ToList();
         }
 
         public List<ProductDto> GetByCategoryId(int categoryId)
         {
-            return productRepository.GetByCategoryId(categoryId).Select(MapToDto).ToList();
+            return productRepository.GetByCategoryId(categoryId).Select(product => MapToDto(product)).ToList();
         }
 
         public ProductDto? GetById(int id)
         {
             Product? product = productRepository.GetById(id);
-            return product == null ? null : MapToDto(product);
+            if (product == null)
+            {
+                return null;
+            }
+            return MapToDto(product);
         }
 
         public List<ProductDto> GetFavorites(int? restaurantId = null)
         {
-            return productRepository.GetFavorites(restaurantId).Select(MapToDto).ToList();
+            return productRepository.GetFavorites(restaurantId).Select(product => MapToDto(product)).ToList();
         }
 
         public List<ProductDto> GetPromotions(int? restaurantId = null)
         {
-            return productRepository.GetPromotions(restaurantId).Select(MapToDto).ToList();
+            return productRepository.GetPromotions(restaurantId).Select(product => MapToDto(product)).ToList();
         }
 
         public ProductDto? Create(int restaurantId, CreateProductDto productDto)
@@ -66,8 +70,7 @@ namespace ProyectoFinalApi.Services
             };
 
             Product createdProduct = productRepository.Create(product);
-            ProductDto? result = GetById(createdProduct.Id);
-            return result;
+            return GetById(createdProduct.Id);
         }
 
         public bool Update(int id, int restaurantId, UpdateProductDto productDto)
@@ -104,7 +107,7 @@ namespace ProyectoFinalApi.Services
 
         public bool UpdateDiscount(int id, int restaurantId, UpdateProductDiscountDto productDto)
         {
-            if (!productDto.DiscountPercentage.HasValue)
+            if (productDto.DiscountPercentage == null)
             {
                 return false;
             }
@@ -122,7 +125,7 @@ namespace ProyectoFinalApi.Services
 
         public bool UpdateHappyHour(int id, int restaurantId, UpdateProductHappyHourDto productDto)
         {
-            if (!productDto.HasHappyHour.HasValue)
+            if (productDto.HasHappyHour == null)
             {
                 return false;
             }
@@ -145,27 +148,21 @@ namespace ProyectoFinalApi.Services
                 return false;
             }
 
-            List<Product> products = productRepository.GetTrackedByRestaurantId(restaurantId);
-            decimal multiplier = 1m + percentage / 100m;
-            const decimal maximumPrice = 100000000m;
+            List<Product> products = productRepository.GetByRestaurantId(restaurantId);
 
             foreach (Product product in products)
             {
-                if (product.Price <= 0 || product.Price > maximumPrice / multiplier)
-                {
-                    return false;
-                }
+                decimal newPrice = Math.Round(product.Price + product.Price * percentage / 100, 2);
 
-                decimal updatedPrice = Math.Round(product.Price * multiplier, 2);
-                if (updatedPrice < 0.01m || updatedPrice > maximumPrice)
+                if (newPrice < 0.01m || newPrice > 100000000m)
                 {
-                    return false;
+                    return false;   
                 }
             }
 
             foreach (Product product in products)
             {
-                product.Price = Math.Round(product.Price * multiplier, 2);
+                product.Price = Math.Round(product.Price + product.Price * percentage / 100, 2);
             }
 
             productRepository.SaveChanges();
@@ -183,7 +180,7 @@ namespace ProyectoFinalApi.Services
             return category != null && category.RestaurantId == restaurantId;
         }
 
-        private static ProductDto MapToDto(Product product)
+        private ProductDto MapToDto(Product product)
         {
             return new ProductDto
             {
@@ -195,7 +192,7 @@ namespace ProyectoFinalApi.Services
                 DiscountPercentage = product.DiscountPercentage,
                 HasHappyHour = product.HasHappyHour,
                 CategoryId = product.CategoryId,
-                CategoryName = product.Category?.Name ?? string.Empty,
+                CategoryName = product.Category?.Name ?? "",
                 RestaurantId = product.RestaurantId
             };
         }

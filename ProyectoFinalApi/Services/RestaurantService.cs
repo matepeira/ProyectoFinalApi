@@ -20,18 +20,23 @@ namespace ProyectoFinalApi.Services
 
         public List<RestaurantDto> GetAll()
         {
-            return restaurantRepository.GetAll().Select(MapToDto).ToList();
+            return restaurantRepository.GetAll().Select(restaurant => MapToDto(restaurant)).ToList();
         }
 
         public RestaurantDto? GetById(int id)
         {
             Restaurant? restaurant = restaurantRepository.GetById(id);
-            return restaurant == null ? null : MapToDto(restaurant);
+            if (restaurant == null)
+            {
+                return null;
+            }
+
+            return MapToDto(restaurant);
         }
 
         public RestaurantDto? Create(CreateRestaurantDto restaurantDto)
         {
-            string email = NormalizeEmail(restaurantDto.Email);
+            string email = restaurantDto.Email.Trim().ToLower();
             if (restaurantRepository.EmailExists(email))
             {
                 return null;
@@ -57,7 +62,7 @@ namespace ProyectoFinalApi.Services
                 return false;
             }
 
-            string email = NormalizeEmail(restaurantDto.Email);
+            string email = restaurantDto.Email.Trim().ToLower();
             if (restaurantRepository.EmailExists(email, id))
             {
                 return false;
@@ -90,15 +95,10 @@ namespace ProyectoFinalApi.Services
 
         public bool EmailExists(string email, int? excludedId = null)
         {
-            return restaurantRepository.EmailExists(NormalizeEmail(email), excludedId);
+            return restaurantRepository.EmailExists(email.Trim().ToLower(), excludedId);
         }
 
-        private static string NormalizeEmail(string email)
-        {
-            return email.Trim().ToLower();
-        }
-
-        private static RestaurantDto MapToDto(Restaurant restaurant)
+        private RestaurantDto MapToDto(Restaurant restaurant)
         {
             return new RestaurantDto
             {
